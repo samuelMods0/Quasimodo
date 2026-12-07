@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mx-auto p-8">
+    <div id="week-templates">
+        <h2><strong>Week Templates</strong></h2><br>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {% for week_template in week_templates %}
+            <c-template-card>
+                <div class="card-body">
+                    <c-slot name="title">{{ week_template.name }}</c-slot>
+                    <c-slot name="description">{{ week_template.description }}</c-slot>
+                    <c-slot name="bell_events">
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra">
+                                <thead>
+                                    <tr>
+                                        <th>Day</th>
+                                        <th>Template</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Monday</td>
+                                        <td>{{ week_template.monday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Tuesday</td>
+                                        <td>{{ week_template.tuesday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Wednesday</td>
+                                        <td>{{ week_template.wednesday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Thursday</td>
+                                        <td>{{ week_template.thursday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Friday</td>
+                                        <td>{{ week_template.friday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Saturday</td>
+                                        <td>{{ week_template.saturday }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Sunday</td>
+                                        <td>{{ week_template.sunday }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </c-slot>
+                </div>
+            </c-template-card>
+            {% empty %}
+                <span>No templates could be loaded. Would you like to <a class="link link-hover" href="/day-editor">create a new day template?</a></span>
+            {% endfor %}
+        </div>
+    </div><br>
+
+    <div id="day-templates">
+        <h2><strong>Day Templates</strong></h2><br>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {% for day_template in day_templates %}
+            <c-template-card>
+                <div class="card-body">
+                    <c-slot name="title">{{ day_template.name }}</c-slot>
+                    <c-slot name="description">{{ day_template.description }}</c-slot>
+                    <c-slot name="bell_events">
+                        <div class="overflow-x-auto">
+                            <table class="table table-zebra">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Period Length</th>
+                                        <th>Duration</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for bell_event in day_template.bell_events %}
+                                    <tr>
+                                        <td>{{ bell_event.start_time }}</td>
+                                        <td>{{ bell_event.period_duration }}</td>
+                                        <td>{{ bell_event.ring_duration }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </c-slot>
+                </div>
+            </c-template-card>
+            {% empty %}
+                <span>No templates could be loaded. Would you like to <a class="link link-hover" href="/day-editor">create a new day template?</a></span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% endblock %}

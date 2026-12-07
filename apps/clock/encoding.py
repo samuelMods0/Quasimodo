@@ -94,3 +94,44 @@ def decode_string(value: str) -> bytes:
             bit_buffer &= (1 << bit_count) - 1
 
     return bytes(result)
+
+
+WEEKDAYS = (
+    (0x01, "Sunday"),
+    (0x02, "Monday"),
+    (0x04, "Tuesday"),
+    (0x08, "Wednesday"),
+    (0x10, "Thursday"),
+    (0x20, "Friday"),
+    (0x40, "Saturday"),
+)
+
+
+def parse_event(raw_event: bytes) -> dict:
+    if len(raw_event) != 18:
+        raise ValueError("A clock event must contain exactly 18 bytes.")
+
+    time_seconds = int.from_bytes(raw_event[0:4], byteorder="big")
+    hours, remainder = divmod(time_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+
+    weekday_mask = raw_event[7]
+
+    return {
+        "time": f"{hours:02}:{minutes:02}:{seconds:02}",
+        "time_seconds": time_seconds,
+        "schedule_number": raw_event[4],
+        "month": raw_event[5],
+        "day_of_month": raw_event[6],
+        "weekdays": [
+            name for bit, name in WEEKDAYS
+            if weekday_mask & bit
+        ],
+        "year_offset": raw_event[8],
+        "duration_seconds": raw_event[9],
+        "flags": raw_event[10],
+        "message_number": raw_event[11],
+        "countdown_duration": raw_event[12],
+        "schedule_change_data": raw_event[13],
+        "event_index": int.from_bytes(raw_event[16:18], byteorder="big"),
+    }

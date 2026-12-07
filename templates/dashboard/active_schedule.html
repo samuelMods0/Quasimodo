@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mx-auto p-8">
+    <div id="active_month">
+        <div class="bg-base-100 shadow-md p-8">
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+                    <thead>
+                        <tr>
+                            <td>Time</td>
+                            <td>Sun</td>
+                            <td>Mon</td>
+                            <td>Tue</td>
+                            <td>Wed</td>
+                            <td>Thu</td>
+                            <td>Fri</td>
+                            <td>Sat</td>
+                            <td>Duration</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                            <tr>
+                                <td>{{ event.time }}</td>
+                                {% if "Sunday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Monday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Tuesday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Wednesday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Thursday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Friday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                {% if "Saturday" in event.weekdays %}
+                                    <td>&#10004;</td>
+                                {% else %}
+                                    <td></td>
+                                {% endif %}
+                                <td>{{ event.duration_seconds }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -2,35 +2,59 @@
 
 {% block content %}
 
-<div class="hero min-h-screen">
-    <div class="container mx-auto p-8">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <c-card>
-                <div class="card-body">
-                    <h2 class="card-title">System Status</h2>
+<div class="container mx-auto p-8">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <c-card>
+            <div class="card-body">
+                <h2 class="card-title">System Status</h2>
+                <div class="badge {{ clock_status_class }}">
+                    {{ clock_status }}
                 </div>
-            </c-card>
-            <c-card>
-                <div class="card-body">
-                    <h2 class="card-title">Active Schedule</h2>
+            </div>
+        </c-card>
+        <c-card>
+            <div class="card-body">
+                <h2 class="card-title">Today's Schedule</h2>
+                <div id="day-schedule-container">
+                    <div class="overflow-x-auto">
+                        <table class="table table-zebra">
+                            <thead>
+                                <tr>
+                                    <td>Time</td>
+                                    <td>Duration</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for event in todays_events %}
+                                    <tr>
+                                        <td>{{ event.time }}</td>
+                                        <td>{{ event.duration_seconds }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </c-card>
-            <c-card>
-                <div class="card-body">
-                    <h2 class="card-title">Calendar</h2>
+            </div>
+        </c-card>
+        <c-card>
+            <div class="card-body">
+                <h2 class="card-title">Calendar</h2>
+                <div class="calendar-container">
+
                 </div>
-            </c-card>
-            <c-card>
-                <div class="card-body">
-                    <h2 class="card-title">Templates</h2>
-                    <ul>
-                        <li>Day</li>
-                        <li>Week</li>
-                        <li>Month</li>
-                    </ul>
-                </div>
-            </c-card>
-        </div>
+            </div>
+        </c-card>
+        <c-card>
+            <div class="card-body">
+                <h2 class="card-title">Templates</h2>
+                <ul>
+                    <li>Day</li>
+                    <li>Week</li>
+                    <li>Month</li>
+                </ul>
+            </div>
+        </c-card>
     </div>
 </div>
 

@@ -1,0 +1,26 @@
+{% block template %}
+
+<div class="card bg-base-100 shadow-md w-full max-w-96">
+    <div class="card-body p-6">
+        <div class="flex items-start justify-between gap-4">
+            <h2 class="card-title">{{ title }}</h2>
+
+            <button class="btn btn-ghost btn-sm btn-circle">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="5" r="2" />
+                    <circle cx="12" cy="12" r="2" />
+                    <circle cx="12" cy="19" r="2" />
+                </svg>
+            </button>
+        </div>
+
+        <h5>{{ description }}</h5>
+
+        <div class="day_bell_events_box">
+            {{ bell_events }}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

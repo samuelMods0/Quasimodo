@@ -1,37 +1,27 @@
 from django.db import models
 
 # Create your models here.
+
 class DayTemplate(models.Model):
     name = models.CharField(max_length=100, unique=True)
     description = models.TextField(blank=True)
 
-    created = models.DateTimeField(auto_now_add=True)
-    modified = models.DateTimeField(auto_now=True)
+    bell_events = models.JSONField(default=list, blank=True)
 
-
-class BellEvent(models.Model):
-    day = models.ForeignKey(
-        DayTemplate,
-        on_delete=models.CASCADE,
-        related_name="events",
-    )
-
-    order = models.PositiveIntegerField()
-
-    label = models.CharField(max_length=100)
-
-    time = models.TimeField()
-
-    duration = models.PositiveIntegerField(default=0)
-
-    source = models.CharField(
-        max_length=100,
-        default="custom",
-    )
+    def __str__(self):
+        return self.name
 
 
 class WeekTemplate(models.Model):
     name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+
+    sunday = models.ForeignKey(
+        DayTemplate,
+        on_delete=models.PROTECT,
+        related_name="+",
+        blank=True,
+    )
 
     monday = models.ForeignKey(
         DayTemplate,
@@ -67,27 +57,36 @@ class WeekTemplate(models.Model):
         DayTemplate,
         on_delete=models.PROTECT,
         related_name="+",
+        blank=True,
     )
 
+    def __str__(self):
+        return self.name
 
-class MonthTemplate(models.Model):
-    name = models.CharField(max_length=100)
 
-    year = models.PositiveIntegerField()
-
-    month = models.PositiveSmallIntegerField()
+class DefaultSettings(models.Model):
+    default_week = models.ForeignKey(
+        WeekTemplate,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
 
 
 class MonthAssignment(models.Model):
-
-    month = models.ForeignKey(
-        MonthTemplate,
-        on_delete=models.CASCADE,
-    )
-
-    week = models.ForeignKey(
+    week_1 = models.ForeignKey(
         WeekTemplate,
         on_delete=models.PROTECT,
+        related_name="+",
     )
 
-    week_number = models.PositiveSmallIntegerField()
+    week_2 = models.ForeignKey(
+        WeekTemplate,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+
+    week_3 = models.ForeignKey(
+        WeekTemplate,
+        on_delete=models.PROTECT,
+        related_name="+",
+    )

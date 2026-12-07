@@ -1,158 +1,49 @@
 # Client and Server Responsibilities
 
-## Philosophy
-
-Quasimodo follows a **client-driven architecture**. The browser is responsible for the user interface and editing schedules, while the Django server is responsible for validating, storing, and serving schedule data. This separation keeps the backend simple, makes the interface responsive, and allows future clients (such as a mobile app or desktop application) to interact with the same API.
-
-The canonical representation of every schedule is a JSON document.
+Quasimodo has three machines involved: the client, the server, and the clock machine itself. The breakdown of storing, serving, creation, and editing is as follows. 
 
 ---
 
-# Server Responsibilities
+## Storage, Models, & Templates
 
-The Django server has a deliberately small set of responsibilities.
+The clock I am working with has limited storage, yet I would like to allow it to function on its own as much as possible. The **Allsync IQ Master Clock** can only store things in its own format, with its custom encoding. Quasiomodo's `clock` app exists to translate between the clock and the server. 
 
-## Templates
+The clock will store the current week. It is optimized for storing a week at a time, and I would like the clock to function on its own even if my server goes down and the admins need to still work with the schedule. This week that it stores is called the *Active Week*
 
-The server must be able to:
+Similarly, if the server goes down and the admins edit things on the clock before the server is repaired, it would be best if the server can recover without needing to deal with conflicting sources of truth. Therefore, the server will not store the *Active Week* at all. Instead, only the clock will store that data, and the server will load it on-demand when the client needs to see or edit it. 
 
-* Create a new day, week, or month template from a JSON document.
-* Read a day, week, or month template and return it as JSON.
-* Delete a template.
-
-The server validates incoming data before storing it in the database.
+The server will store something called the *Upcoming Schedule*, consisting of three weeks past the active week. These will be automatically generated as copies of a *Default Week Template*, and will be able to be redefined as a different, custom *Week Template* if needed. No week or day schedule can be made that is not defined in a template, aside from the *Active Week*. 
 
 ---
 
-## Active Schedule
+## Upcoming Schedule Getting Pushed to Clock
 
-The server must also be able to:
+The Server holds the *Upcoming Schedule*, and the clock holds the *Active Week*, so how does the clock get the next week? The server pushes the clock once a week with the next week in the *Upcoming Schedule*, deletes its copy of that week, shifts the other two down the line, and appends a copy of the current *Default Week Template*. 
 
-* Replace the active schedule with a JSON document received from the client.
-
-The server does **not** edit schedules event-by-event. Instead, it stores the completed schedule submitted by the client.
+Django itself does not provide a way that I know of to run code once a week, so my current plan for a solution is to make a daemon that runs a POST request to a localhost url once a week, triggering the code in the view.py function. 
 
 ---
 
-## Validation
+## Server Endpoints & Views
 
-The server is responsible for ensuring that submitted schedules are valid before committing them to the database.
+The server will need the following endpoints:
 
-Examples include:
+- Client website
 
-* Required fields are present.
-* Times are valid.
-* Events are in chronological order.
-* No invalid references exist.
+- Internal endpoint for a daemon to connect to and push data to the clock once a week
 
-The client should attempt to prevent invalid input, but the server is always the final authority.
+- Clock connect endpoint to connect to the clock and read and write data to the *Active Week*
 
----
+Furthermore, the website will need these editors / views:
 
-## API Design
+- Templates - a Google Drive inspired view that shows a file list of all stored templates organizable by *Defaults*, *Day Templates*, and *Week Templates* - should allow basic operations like *New*, *Open*, *Delete*, *Make a Copy*, and *Set As Default*. 
 
-The server should expose a small REST-style API.
+- *Active Week* editor - most feature-filled: will need everything from template drag-and-drop to individual *BellEvent* time edits
 
-Example endpoints:
+- *Upcoming Schedule* editor - only allows drag-and-drop *Weeks Templates*
 
-```text
-GET    /api/templates/day/<id>/
-POST   /api/templates/day/
-PUT    /api/templates/day/<id>/
-DELETE /api/templates/day/<id>/
+- *Week Template* editor - allows you to open a *Week Template* and drag-and-drop *Day Templates*
 
-GET    /api/templates/week/<id>/
-POST   /api/templates/week/
-PUT    /api/templates/week/<id>/
-DELETE /api/templates/week/<id>/
-
-GET    /api/templates/month/<id>/
-POST   /api/templates/month/
-PUT    /api/templates/month/<id>/
-DELETE /api/templates/month/<id>/
-
-POST   /api/active/day/
-POST   /api/active/week/
-POST   /api/active/month/
-```
-
-Application state should be communicated through URLs and JSON payloads rather than custom HTTP headers. Standard HTTP headers remain reserved for authentication, CSRF protection, and content negotiation.
+- *Day Template* editor - allows you to open a *Day Template* and drag, create, and delete *BellEvents*
 
 ---
-
-# Client Responsibilities
-
-The browser is responsible for nearly all user interaction.
-
-## User Interface
-
-The client renders:
-
-* Dashboard
-* Schedule pages
-* Editors
-* Dialogs
-* Forms
-* Notifications
-
-The server should never need to know how these are implemented.
-
----
-
-## Editing
-
-All schedule editing occurs entirely within the browser.
-
-Users should be able to:
-
-* Create templates
-* Edit templates
-* Duplicate templates
-* Delete events
-* Add events
-* Reorder events
-* Modify event times
-* Load templates into the active schedule
-
-None of these operations require communication with the server until the user selects **Apply** or **Save**.
-
----
-
-## Temporary State
-
-The client maintains all temporary editing state.
-
-Examples include:
-
-* Unsaved changes
-* Drag-and-drop ordering
-* Selected template
-* Undo history (future)
-* Validation warnings
-
-This allows the editor to remain fast and responsive without unnecessary network requests.
-
----
-
-## Saving
-
-When the administrator chooses to save or apply changes, the client sends the **entire completed schedule** to the server as a single JSON document.
-
-The server validates the document and stores it if it is valid.
-
-This approach greatly simplifies the backend by eliminating the need to process dozens of individual editing operations.
-
----
-
-# Design Principles
-
-Quasimodo follows these architectural principles:
-
-* The browser owns the editing experience.
-* The server owns data integrity.
-* Schedules are exchanged as JSON.
-* Templates are reusable.
-* Active schedules are independent instances derived from templates.
-* The backend should remain simple enough that another client (mobile app, desktop app, or command-line tool) could use the same API without modification.
-
-Maintaining this separation keeps the project easier to extend, test, and maintain as new features are added.

@@ -56,9 +56,35 @@ For development, usually just set `DEBUG` to True.
 
 Give `CLOCK_IP` a blank string for now, there is nothing that actually communicates with it yet.
 
+Install DaisyUI as a Tailwind plugin. 
+
+`npm install -D tailwindcss @tailwindcss/cli daisyui`
+
+Compile the CSS using DaisyUI.
+
+`npx @tailwindcss/cli -i ./assets/css/input.css -o ./static/css/main.css`
+
+Then you will also need to make sure the database gets created, so run the server once, then stop it and run this command:
+
+`python manage.py migrate`
+
+This should apply the migrations to the database after you create it. 
+The server automatically creates the database the first time you run it. 
+
 To run the project from its root:
 
 `python manage.py runserver <port>`
+
+If you want to run the server through SSH, you can use `screen` before to detatch from the session and just let it run in the background. 
+
+`screen -S quasimodo`
+
+When you want to exit, use `Ctrl+A`, then press `D`. 
+To reconnect later, run:
+
+`screen -r quasimodo`
+
+Whenever you need to quit it, just press `Ctrl+D` or run `exit` while inside it. 
 
 ---
 
@@ -80,7 +106,6 @@ At the time of writing this, there are a few examples of AI-generated content:
 
 - Documentation of Allsync IQ Connection Protocol
 - Documentation of logging.
-- Documentation of Client and Server responsibilities.
 - Bit-wise Encoding/Decoding logic.
 
 This is not optimal. These files need to eventually be replaced or rewritten by human hands.

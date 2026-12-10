@@ -22,10 +22,10 @@ Quasimodo is a web-based management interface for school bell scheduling systems
 
 * Python
 * Django
+* Node JS
 * DaisyUI + Tailwind CSS
 * Gunicorn
-* Nginx (deployment)
-* Raspberry Pi OS
+* Nginx
 
 ---
 
@@ -35,7 +35,7 @@ Quasimodo is a web-based management interface for school bell scheduling systems
 
 ## Setting up Development Environment
 
-Assuming that you have git, python, and pip already installed, from the project root:
+Assuming that you have `git`, `python`, `pip`, and `npm` already installed, from the project root:
 
 `python -m venv .venv`
 
